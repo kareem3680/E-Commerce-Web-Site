@@ -15,13 +15,11 @@
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"let response = pm.response.json();\r",
-									"let token = response.token;\r",
-									"pm.environment.set(\"JWT\", token)"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"const body = pm.response.json();",
+									"if (body && body.token) pm.collectionVariables.set('JWT', body.token);"
+								]
 							}
 						}
 					],
@@ -58,13 +56,11 @@
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"let response = pm.response.json();\r",
-									"let token = response.token;\r",
-									"pm.environment.set(\"JWT\", token)"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"const body = pm.response.json();",
+									"if (body && body.token) pm.collectionVariables.set('JWT', body.token);"
+								]
 							}
 						}
 					],
@@ -144,13 +140,11 @@
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"let response = pm.response.json();\r",
-									"let token = response.token;\r",
-									"pm.environment.set(\"JWT\", token)"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"const body = pm.response.json();",
+									"if (body && body.token) pm.collectionVariables.set('JWT', body.token);"
+								]
 							}
 						}
 					],
@@ -246,7 +240,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"\",\r\n    \"email\": \"\",\r\n    \"phone\": \"\",\r\n    \"password\": \"\",\r\n    \"passwordConfirmation\": \"\",\r\n    \"role\" : \"\"\r\n}",
+							"raw": "{\n  \"name\": \"\",\n  \"email\": \"\",\n  \"phone\": \"\",\n  \"password\": \"\",\n  \"passwordConfirmation\": \"\",\n  \"role\": \"customer\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -324,7 +318,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/admin/682cd24209b3cd29954d763e",
+							"raw": "{{mainHost}}/api/v1/admin/{{userId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -332,7 +326,7 @@
 								"api",
 								"v1",
 								"admin",
-								"682cd24209b3cd29954d763e"
+								"{{userId}}"
 							]
 						}
 					},
@@ -354,11 +348,16 @@
 						"method": "PUT",
 						"header": [],
 						"body": {
-							"mode": "formdata",
-							"formdata": []
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"\",\n  \"role\": \"customer\",\n  \"active\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/admin/6787816668730d28fe99332f",
+							"raw": "{{mainHost}}/api/v1/admin/{{userId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -366,7 +365,7 @@
 								"api",
 								"v1",
 								"admin",
-								"6787816668730d28fe99332f"
+								"{{userId}}"
 							]
 						}
 					},
@@ -427,7 +426,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/admin/682cd24209b3cd29954d763e",
+							"raw": "{{mainHost}}/api/v1/admin/{{userId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -435,7 +434,7 @@
 								"api",
 								"v1",
 								"admin",
-								"682cd24209b3cd29954d763e"
+								"{{userId}}"
 							]
 						}
 					},
@@ -623,10 +622,6 @@
 								"value": "application/json"
 							}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"userId\": \"6817dad5b106eaab680f8437\"\n}"
-						},
 						"url": {
 							"raw": "{{mainHost}}/api/v1/affiliates/register",
 							"host": [
@@ -656,12 +651,7 @@
 							]
 						},
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer YOUR_JWT_TOKEN"
-							}
-						],
+						"header": [],
 						"url": {
 							"raw": "{{mainHost}}/api/v1/affiliates/dashboard",
 							"host": [
@@ -691,12 +681,7 @@
 							]
 						},
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer YOUR_JWT_TOKEN"
-							}
-						],
+						"header": [],
 						"url": {
 							"raw": "{{mainHost}}/api/v1/affiliates/commissions",
 							"host": [
@@ -727,7 +712,7 @@
 							"raw": ""
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/affiliates/track-click/DCLPLF6X",
+							"raw": "{{mainHost}}/api/v1/affiliates/track-click/{{referralCode}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -736,8 +721,11 @@
 								"v1",
 								"affiliates",
 								"track-click",
-								"DCLPLF6X"
+								"{{referralCode}}"
 							]
+						},
+						"auth": {
+							"type": "noauth"
 						}
 					},
 					"response": []
@@ -758,25 +746,14 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer YOUR_JWT_TOKEN"
-							},
-							{
 								"key": "Content-Type",
 								"value": "application/json"
 							}
 						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"paymentMethod\": \"paypal\",\n  \"accountEmail\": \"affiliate@example.com\"\n}"
-						},
 						"url": {
-							"raw": "https://e-commerce-web-site-inky.vercel.app/api/v1/affiliates/request-payout",
-							"protocol": "https",
+							"raw": "{{mainHost}}/api/v1/affiliates/request-payout",
 							"host": [
-								"e-commerce-web-site-inky",
-								"vercel",
-								"app"
+								"{{mainHost}}"
 							],
 							"path": [
 								"api",
@@ -792,12 +769,7 @@
 					"name": "getAffiliateOrders",
 					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer YOUR_JWT_TOKEN"
-							}
-						],
+						"header": [],
 						"url": {
 							"raw": "{{mainHost}}/api/v1/affiliates/orders",
 							"host": [
@@ -871,10 +843,15 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"action\": \"approved\",\n  \"notes\": \"Approved by accountant\"\n}"
+							"raw": "{\n  \"action\": \"approved\",\n  \"notes\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/accountants/commission-requests/:requestId/review",
+							"raw": "{{mainHost}}/api/v1/accountants/commission-requests/{{requestId}}/review",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -883,14 +860,8 @@
 								"v1",
 								"accountants",
 								"commission-requests",
-								":requestId",
+								"{{requestId}}",
 								"review"
-							],
-							"variable": [
-								{
-									"key": "requestId",
-									"value": ""
-								}
 							]
 						}
 					},
@@ -912,7 +883,7 @@
 						"method": "PUT",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/accountants/commission-requests/:requestId/pay",
+							"raw": "{{mainHost}}/api/v1/accountants/commission-requests/{{requestId}}/pay",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -921,14 +892,8 @@
 								"v1",
 								"accountants",
 								"commission-requests",
-								":requestId",
+								"{{requestId}}",
 								"pay"
-							],
-							"variable": [
-								{
-									"key": "requestId",
-									"value": ""
-								}
 							]
 						}
 					},
@@ -1059,7 +1024,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"resetCode\": \"\"\r\n}",
+							"raw": "{\n  \"email\": \"\",\n  \"resetCode\": \"\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1087,13 +1052,11 @@
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"let response = pm.response.json();\r",
-									"let token = response.token;\r",
-									"pm.environment.set(\"JWT\", token)"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"const body = pm.response.json();",
+									"if (body && body.token) pm.collectionVariables.set('JWT', body.token);"
+								]
 							}
 						}
 					],
@@ -1102,7 +1065,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"email\" : \"\",\r\n    \"newPassword\": \"\",\r\n    \"confirmNewPassword\": \"\"\r\n}",
+							"raw": "{\n  \"email\": \"\",\n  \"resetCode\": \"\",\n  \"newPassword\": \"\",\n  \"confirmNewPassword\": \"\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1145,19 +1108,13 @@
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "name",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "image",
-									"type": "file",
-									"src": []
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"\",\n  \"image\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
 								}
-							]
+							}
 						},
 						"url": {
 							"raw": "{{mainHost}}/api/v1/categories",
@@ -1208,14 +1165,15 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/6756848f65d99ed96c70caf2",
+							"raw": "{{mainHost}}/api/v1/categories/{{categoryId}}",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"6756848f65d99ed96c70caf2"
+								"categories",
+								"{{categoryId}}"
 							]
 						}
 					},
@@ -1237,24 +1195,24 @@
 						"method": "PUT",
 						"header": [],
 						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "image",
-									"type": "file",
-									"src": []
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
 								}
-							]
+							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/6782d001ffd73b40a97c233e",
+							"raw": "{{mainHost}}/api/v1/categories/{{categoryId}}",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"6782d001ffd73b40a97c233e"
+								"categories",
+								"{{categoryId}}"
 							]
 						}
 					},
@@ -1276,14 +1234,15 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/6782d001ffd73b40a97c233e",
+							"raw": "{{mainHost}}/api/v1/categories/{{categoryId}}",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"6782d001ffd73b40a97c233e"
+								"categories",
+								"{{categoryId}}"
 							]
 						}
 					},
@@ -1310,68 +1269,23 @@
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "title",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "quantity",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "sold",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "price",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "description",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "category",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "subCategory",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "ratingsAverage",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "ratingsQuantity",
-									"value": "",
-									"type": "text"
-								},
-								{
-									"key": "imageCover",
-									"type": "file",
-									"src": []
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"\",\n  \"description\": \"\",\n  \"quantity\": 1,\n  \"price\": 100,\n  \"discountPercentage\": 0,\n  \"imageCover\": \"\",\n  \"category\": \"{{categoryId}}\",\n  \"colors\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
 								}
-							]
+							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/products/",
+							"raw": "{{mainHost}}/api/v1/products",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
-								"products",
-								""
+								"api",
+								"v1",
+								"products"
 							]
 						}
 					},
@@ -1439,7 +1353,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/products/679868cc96698d640e58133c",
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -1447,7 +1361,7 @@
 								"api",
 								"v1",
 								"products",
-								"679868cc96698d640e58133c"
+								"{{productId}}"
 							]
 						}
 					},
@@ -1469,47 +1383,16 @@
 						"method": "PUT",
 						"header": [],
 						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "imageCover",
-									"type": "file",
-									"src": "/E:/Programing course/Projects/Tests/CS2056_Female_OversizedOrganicT-Shirt-MarineBlue_1.webp",
-									"disabled": true
-								},
-								{
-									"key": "subCategories",
-									"value": "67568a8e76f907ddd61ab7c0",
-									"type": "text",
-									"disabled": true
-								},
-								{
-									"key": "subCategories",
-									"value": "675685b465d99ed96c70cb11",
-									"type": "text",
-									"disabled": true
-								},
-								{
-									"key": "images",
-									"type": "file",
-									"src": [],
-									"disabled": true
-								},
-								{
-									"key": "price",
-									"value": "50000",
-									"type": "text",
-									"disabled": true
-								},
-								{
-									"key": "discountPercentage",
-									"value": "",
-									"type": "text"
+							"mode": "raw",
+							"raw": "{\n  \"price\": 100\n}",
+							"options": {
+								"raw": {
+									"language": "json"
 								}
-							]
+							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/products/679868cc96698d640e58133c",
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -1517,7 +1400,7 @@
 								"api",
 								"v1",
 								"products",
-								"679868cc96698d640e58133c"
+								"{{productId}}"
 							]
 						}
 					},
@@ -1539,7 +1422,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/products/6782d3955f476dc0f8065c28",
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -1547,7 +1430,7 @@
 								"api",
 								"v1",
 								"products",
-								"6782d3955f476dc0f8065c28"
+								"{{productId}}"
 							]
 						}
 					},
@@ -1575,7 +1458,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"code\": \"eomdnr_9\",\r\n    \"discount\": 80,\r\n    \"expire\": \"08/25/2025\"\r\n}",
+							"raw": "{\n  \"code\": \"SUMMER25\",\n  \"discount\": 25,\n  \"expire\": \"12/31/2027\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1646,7 +1529,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/coupons/679349c52230394243537033",
+							"raw": "{{mainHost}}/api/v1/coupons/{{couponId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -1654,7 +1537,17 @@
 								"api",
 								"v1",
 								"coupons",
-								"679349c52230394243537033"
+								"{{couponId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
 							]
 						}
 					},
@@ -1685,7 +1578,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/coupons/679349c52230394243537733",
+							"raw": "{{mainHost}}/api/v1/coupons/{{couponId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -1693,7 +1586,7 @@
 								"api",
 								"v1",
 								"coupons",
-								"679349c52230394243537733"
+								"{{couponId}}"
 							]
 						}
 					},
@@ -1715,7 +1608,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/coupons/67934b25c9e3edaeb190164c",
+							"raw": "{{mainHost}}/api/v1/coupons/{{couponId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -1723,7 +1616,7 @@
 								"api",
 								"v1",
 								"coupons",
-								"67934b25c9e3edaeb190164c"
+								"{{couponId}}"
 							]
 						}
 					},
@@ -1834,7 +1727,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/addresses/678feb3aea961af58ec950aa",
+							"raw": "{{mainHost}}/api/v1/addresses/{{addressId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -1842,7 +1735,7 @@
 								"api",
 								"v1",
 								"addresses",
-								"678feb3aea961af58ec950aa"
+								"{{addressId}}"
 							]
 						}
 					},
@@ -1870,7 +1763,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"productId\":\"67719a5bbb06e77643564b78\"\r\n}",
+							"raw": "{\n  \"productId\": \"{{productId}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1907,32 +1800,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/wishlists/",
+							"raw": "{{mainHost}}/api/v1/wishlists",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"wishlists",
-								""
-							],
-							"query": [
-								{
-									"key": "page",
-									"value": "1",
-									"disabled": true
-								},
-								{
-									"key": "limit",
-									"value": "4",
-									"disabled": true
-								},
-								{
-									"key": "keyword",
-									"value": "plein",
-									"disabled": true
-								}
+								"wishlists"
 							]
 						}
 					},
@@ -1954,14 +1829,15 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/67719a5bbb06e77643564b78",
+							"raw": "{{mainHost}}/api/v1/wishlists/{{productId}}",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"67719a5bbb06e77643564b78"
+								"wishlists",
+								"{{productId}}"
 							]
 						}
 					},
@@ -1989,7 +1865,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"title\":\"nice item is very good and well\",\r\n    \"rating\":\"4.8\",\r\n    \"product\":\"67719a5bbb06e77643564b79\"\r\n}",
+							"raw": "{\n  \"title\": \"\",\n  \"rating\": 4,\n  \"product\": \"{{productId}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2052,14 +1928,15 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/67875841f7e983b60811feb5",
+							"raw": "{{mainHost}}/api/v1/reviews/{{reviewId}}",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"67875841f7e983b60811feb5"
+								"reviews",
+								"{{reviewId}}"
 							]
 						}
 					},
@@ -2082,7 +1959,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"rating\":\"1.8\"\r\n}",
+							"raw": "{\n  \"title\": \"\",\n  \"rating\": 4\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2090,14 +1967,15 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/678e97f53952c4bb7c830bb3",
+							"raw": "{{mainHost}}/api/v1/reviews/{{reviewId}}",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"678e97f53952c4bb7c830bb3"
+								"reviews",
+								"{{reviewId}}"
 							]
 						}
 					},
@@ -2119,14 +1997,15 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/678e97f53952c4bb7c830bb3",
+							"raw": "{{mainHost}}/api/v1/reviews/{{reviewId}}",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"678e97f53952c4bb7c830bb3"
+								"reviews",
+								"{{reviewId}}"
 							]
 						}
 					},
@@ -2143,7 +2022,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/products/67719a5bbb06e77643564b7c/reviews?page=1&limit=10",
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}/reviews?page=1&limit=10",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2151,7 +2030,7 @@
 								"api",
 								"v1",
 								"products",
-								"67719a5bbb06e77643564b7c",
+								"{{productId}}",
 								"reviews"
 							],
 							"query": [
@@ -2185,7 +2064,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"title\":\"tressst\",\r\n    \"rating\":\"4.5\"\r\n}",
+							"raw": "{\n  \"title\": \"\",\n  \"rating\": 4\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2193,7 +2072,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/products/67719a5bbb06e77643564b7c/reviews",
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}/reviews",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2201,8 +2080,106 @@
 								"api",
 								"v1",
 								"products",
-								"67719a5bbb06e77643564b7c",
+								"{{productId}}",
 								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "getSpecificReviewForProduct",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": {
+							"type": "noauth"
+						},
+						"url": {
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}/reviews/{{reviewId}}",
+							"host": [
+								"{{mainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"products",
+								"{{productId}}",
+								"reviews",
+								"{{reviewId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "updateReviewForProduct",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}/reviews/{{reviewId}}",
+							"host": [
+								"{{mainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"products",
+								"{{productId}}",
+								"reviews",
+								"{{reviewId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"\",\n  \"rating\": 4\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "deleteReviewForProduct",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{JWT}}",
+									"type": "string"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{mainHost}}/api/v1/products/{{productId}}/reviews/{{reviewId}}",
+							"host": [
+								"{{mainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"products",
+								"{{productId}}",
+								"reviews",
+								"{{reviewId}}"
 							]
 						}
 					},
@@ -2229,32 +2206,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/carts/",
+							"raw": "{{mainHost}}/api/v1/carts",
 							"host": [
 								"{{mainHost}}"
 							],
 							"path": [
 								"api",
 								"v1",
-								"carts",
-								""
-							],
-							"query": [
-								{
-									"key": "page",
-									"value": "1",
-									"disabled": true
-								},
-								{
-									"key": "limit",
-									"value": "4",
-									"disabled": true
-								},
-								{
-									"key": "keyword",
-									"value": "plein",
-									"disabled": true
-								}
+								"carts"
 							]
 						}
 					},
@@ -2277,7 +2236,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"productId\":\"681807f179e2a1274d8149e5\",\r\n    \"color\":\"white\"\r\n}",
+							"raw": "{\n  \"productId\": \"{{productId}}\",\n  \"color\": \"\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2323,7 +2282,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/carts/67aad97ed4570b6f2ae1ca90",
+							"raw": "{{mainHost}}/api/v1/carts/{{cartItemId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2331,7 +2290,7 @@
 								"api",
 								"v1",
 								"carts",
-								"67aad97ed4570b6f2ae1ca90"
+								"{{cartItemId}}"
 							]
 						}
 					},
@@ -2392,7 +2351,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/carts/6794b6eb7739fad43a182781",
+							"raw": "{{mainHost}}/api/v1/carts/{{cartItemId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2400,7 +2359,7 @@
 								"api",
 								"v1",
 								"carts",
-								"6794b6eb7739fad43a182781"
+								"{{cartItemId}}"
 							]
 						}
 					},
@@ -2465,7 +2424,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/orders/682c9131fe7e2871aae7fde1",
+							"raw": "{{mainHost}}/api/v1/orders/{{cartId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2473,7 +2432,7 @@
 								"api",
 								"v1",
 								"orders",
-								"682c9131fe7e2871aae7fde1"
+								"{{cartId}}"
 							]
 						}
 					},
@@ -2507,7 +2466,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/orders/checkout-session/682cd6a8a04dfffd03da9e01",
+							"raw": "{{mainHost}}/api/v1/orders/checkout-session/{{cartId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2516,7 +2475,7 @@
 								"v1",
 								"orders",
 								"checkout-session",
-								"682cd6a8a04dfffd03da9e01"
+								"{{cartId}}"
 							]
 						}
 					},
@@ -2585,7 +2544,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"isPaid\":\"true\",\r\n    \"status\":\"delivered\"\r\n}\r\n",
+							"raw": "{\n  \"isPaid\": true,\n  \"status\": \"delivered\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2593,7 +2552,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/orders/67aa43fd255f7e5b368941ed",
+							"raw": "{{mainHost}}/api/v1/orders/{{orderId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2601,7 +2560,7 @@
 								"api",
 								"v1",
 								"orders",
-								"67aa43fd255f7e5b368941ed"
+								"{{orderId}}"
 							]
 						}
 					},
@@ -2623,7 +2582,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{mainHost}}/api/v1/orders/67aa43e8255f7e5b368941d5",
+							"raw": "{{mainHost}}/api/v1/orders/{{orderId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2631,9 +2590,48 @@
 								"api",
 								"v1",
 								"orders",
-								"67aa43e8255f7e5b368941d5"
+								"{{orderId}}"
 							]
 						}
+					},
+					"response": []
+				},
+				{
+					"name": "paymobWebhook (Paymob only)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"auth": {
+							"type": "noauth"
+						},
+						"url": {
+							"raw": "{{mainHost}}/api/v1/orders/webhook-paymob?hmac={{paymobHmac}}",
+							"host": [
+								"{{mainHost}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"webhook-paymob"
+							],
+							"query": [
+								{
+									"key": "hmac",
+									"value": "{{paymobHmac}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"TRANSACTION\",\n  \"obj\": {}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"description": "Called by Paymob. Rejected unless the HMAC verifies against PAYMOB_HMAC_SECRET."
 					},
 					"response": []
 				}
@@ -2746,7 +2744,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{mainHost}}/api/v1/settings/67a5a46fc90afb90219c81fe",
+							"raw": "{{mainHost}}/api/v1/settings/{{settingId}}",
 							"host": [
 								"{{mainHost}}"
 							],
@@ -2754,13 +2752,135 @@
 								"api",
 								"v1",
 								"settings",
-								"67a5a46fc90afb90219c81fe"
+								"{{settingId}}"
 							]
 						}
 					},
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Health",
+			"item": [
+				{
+					"name": "liveness",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": {
+							"type": "noauth"
+						},
+						"url": {
+							"raw": "{{mainHost}}/health",
+							"host": [
+								"{{mainHost}}"
+							],
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "readiness",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": {
+							"type": "noauth"
+						},
+						"url": {
+							"raw": "{{mainHost}}/ready",
+							"host": [
+								"{{mainHost}}"
+							],
+							"path": [
+								"ready"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "mainHost",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "JWT",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "categoryId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "productId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "reviewId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "couponId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "addressId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "cartId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "cartItemId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "orderId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "settingId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "requestId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "referralCode",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "paymobHmac",
+			"value": "",
+			"type": "string"
 		}
 	]
 }
