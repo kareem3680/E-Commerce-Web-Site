@@ -1,6 +1,7 @@
 import type { TestingModuleBuilder } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { PasswordHasher } from '@nestjs/authentication';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
@@ -42,7 +43,9 @@ export async function createTestApp(
 
   let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MailTransport)
-    .useValue(mailbox);
+    .useValue(mailbox)
+    .overrideProvider(PasswordHasher)
+    .useValue(new PasswordHasher({ logN: 10 }));
   if (!options.throttle) {
     builder = builder
       .overrideProvider(ThrottlerGuard)

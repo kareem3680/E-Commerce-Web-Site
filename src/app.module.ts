@@ -1,9 +1,14 @@
 import { Module } from '@nestjs/common';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe.js';
 import { envSchema, type Env } from './config/env.schema.js';
+import { AuthModule } from './modules/identity/auth/auth.module.js';
+import { PasswordResetModule } from './modules/identity/password/password-reset.module.js';
+import { UsersModule } from './modules/identity/users/users.module.js';
 import { ObserveModule } from './observe.js';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { HealthModule } from './shared/health/health.module.js';
@@ -37,8 +42,13 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
       },
     }),
     DatabaseModule,
+    AuthenticationModule.forRoot({}),
+    AuthorizationModule.forRoot(),
     RateLimitModule,
     HealthModule,
+    AuthModule,
+    UsersModule,
+    PasswordResetModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: RequestValidationPipe },
