@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { CredentialsModule } from '../credentials/credentials.module.js';
 import { AdminUsersController } from './admin-users.controller.js';
+import { AdminSeeder } from './admin-seeder.js';
 import { AdminUsersService } from './admin-users.service.js';
 import { User, UserSchema } from './entities/user.schema.js';
 import { MeController } from './me.controller.js';
@@ -15,7 +16,13 @@ import { UsersRepository } from './users.repository.js';
     CredentialsModule,
   ],
   controllers: [MeController, AdminUsersController],
-  providers: [UsersRepository, UserPresenter, MeService, AdminUsersService],
+  providers: [
+    UsersRepository,
+    UserPresenter,
+    MeService,
+    AdminUsersService,
+    AdminSeeder,
+  ],
   exports: [UsersRepository, UserPresenter],
 })
 export class UsersModule {}

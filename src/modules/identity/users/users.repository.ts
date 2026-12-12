@@ -479,4 +479,8 @@ export class UsersRepository {
       .updateOne({ _id: id }, { $set: { role } }, { session })
       .exec();
   }
+
+  async anyWithRole(role: UserRole): Promise<boolean> {
+    return (await this.users.exists({ role }).exec()) !== null;
+  }
 }
