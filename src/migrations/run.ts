@@ -3,7 +3,7 @@ import { dropLegacyCartPaymobIndex } from './cart-paymob-order-index.js';
 
 /**
  * Runs the idempotent data migrations against `MONGODB_URI`:
- * `node --env-file=.env dist/migrations/run.js` (or `npm run migrate`).
+ * `npm run migrate` (reads `.env` when present).
  */
 async function main(): Promise<void> {
   const uri = process.env.MONGODB_URI;
