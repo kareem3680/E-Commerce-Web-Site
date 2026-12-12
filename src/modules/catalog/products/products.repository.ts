@@ -56,6 +56,16 @@ export class ProductsRepository {
       .exec();
   }
 
+  async findViews(ids: readonly Types.ObjectId[]): Promise<ProductView[]> {
+    return this.products
+      .find({ _id: { $in: ids } })
+      .select('-__v')
+      .populate(CATEGORY)
+      .populate(REVIEWS)
+      .lean<ProductView[]>()
+      .exec();
+  }
+
   async findById(id: string | Types.ObjectId): Promise<ProductRecord | null> {
     if (!isObjectId(String(id))) return null;
     return this.products

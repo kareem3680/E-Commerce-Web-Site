@@ -4,7 +4,7 @@ import { Model, Types, type UpdateQuery } from 'mongoose';
 import type { ListQuery } from '../../../common/query/list-query.js';
 import { isObjectId } from '../../../common/utils/object-id.js';
 import type { Lean } from '../../../shared/database/lean.js';
-import { User, type UserRole } from './entities/user.schema.js';
+import { User, type Address, type UserRole } from './entities/user.schema.js';
 
 /** A user without secrets: what everything outside this repository sees. */
 export type UserRecord = Lean<
@@ -54,6 +54,11 @@ export interface NewUser {
   active?: boolean;
   googleId?: string;
 }
+
+export type NewAddress = Pick<
+  Address,
+  'alias' | 'phone' | 'details' | 'country' | 'city' | 'postalCode'
+>;
 
 export type UserChanges = Partial<
   Pick<
@@ -395,5 +400,73 @@ export class UsersRepository {
       .select('-__v')
       .lean<UserRecord>()
       .exec();
+  }
+
+  async wishlistOf(userId: Types.ObjectId): Promise<Types.ObjectId[]> {
+    const doc = await this.users
+      .findById(userId)
+      .select('wishlist')
+      .lean<Pick<UserRecord, 'wishlist'>>()
+      .exec();
+    return doc?.wishlist ?? [];
+  }
+
+  async changeWishlist(
+    userId: Types.ObjectId,
+    change: { add: Types.ObjectId } | { remove: Types.ObjectId },
+  ): Promise<Types.ObjectId[]> {
+    const update =
+      'add' in change
+        ? { $addToSet: { wishlist: change.add } }
+        : { $pull: { wishlist: change.remove } };
+    const doc = await this.users
+      .findByIdAndUpdate(userId, update, { returnDocument: 'after' })
+      .select('wishlist')
+      .lean<Pick<UserRecord, 'wishlist'>>()
+      .exec();
+    return doc?.wishlist ?? [];
+  }
+
+  async addressesOf(userId: Types.ObjectId): Promise<UserRecord['addresses']> {
+    const doc = await this.users
+      .findById(userId)
+      .select('addresses')
+      .lean<Pick<UserRecord, 'addresses'>>()
+      .exec();
+    return doc?.addresses ?? [];
+  }
+
+  async addAddress(
+    userId: Types.ObjectId,
+    address: NewAddress,
+  ): Promise<UserRecord['addresses']> {
+    const doc = await this.users
+      .findByIdAndUpdate(
+        userId,
+        { $push: { addresses: address } },
+        { returnDocument: 'after', runValidators: true },
+      )
+      .select('addresses')
+      .lean<Pick<UserRecord, 'addresses'>>()
+      .exec();
+    return doc?.addresses ?? [];
+  }
+
+  /** Removes one of the caller's own addresses; null when the caller has no such address. */
+  async removeAddress(
+    userId: Types.ObjectId,
+    addressId: string,
+  ): Promise<UserRecord['addresses'] | null> {
+    if (!isObjectId(addressId)) return null;
+    const doc = await this.users
+      .findOneAndUpdate(
+        { _id: userId, 'addresses._id': addressId },
+        { $pull: { addresses: { _id: addressId } } },
+        { returnDocument: 'after' },
+      )
+      .select('addresses')
+      .lean<Pick<UserRecord, 'addresses'>>()
+      .exec();
+    return doc ? doc.addresses : null;
   }
 }

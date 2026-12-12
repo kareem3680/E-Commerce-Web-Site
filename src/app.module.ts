@@ -7,6 +7,9 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe.js';
 import { envSchema, type Env } from './config/env.schema.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { CustomersModule } from './modules/customers/customers.module.js';
+import { CouponsModule } from './modules/sales/coupons/coupons.module.js';
+import { SettingsModule } from './modules/sales/settings/settings.module.js';
 import { AuthModule } from './modules/identity/auth/auth.module.js';
 import { PasswordResetModule } from './modules/identity/password/password-reset.module.js';
 import { UsersModule } from './modules/identity/users/users.module.js';
@@ -51,6 +54,9 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     UsersModule,
     PasswordResetModule,
     CatalogModule,
+    CustomersModule,
+    CouponsModule,
+    SettingsModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: RequestValidationPipe },
