@@ -6,7 +6,7 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import { HttpAdapterHost } from '@nestjs/core';
 import { Error as MongooseError, mongo } from 'mongoose';
 import {
   RequestValidationException,
@@ -48,20 +48,24 @@ function messageOf(exception: HttpException): string {
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
 
+  constructor(private readonly adapterHost: HttpAdapterHost) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
+    const { httpAdapter } = this.adapterHost;
     const http = host.switchToHttp();
-    const response = http.getResponse<Response>();
-    const request = http.getRequest<Request>();
+    const response: unknown = http.getResponse();
+    const reply = (status: number, body: unknown): void => {
+      httpAdapter.reply(response, body, status);
+    };
 
     if (exception instanceof RequestValidationException) {
-      response.status(exception.getStatus()).json({ errors: exception.errors });
+      reply(exception.getStatus(), { errors: exception.errors });
       return;
     }
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      response
-        .status(status)
-        .json(this.httpBody(exception, status, request.originalUrl));
+      const url = httpAdapter.getRequestUrl(http.getRequest());
+      reply(status, this.httpBody(exception, status, url));
       return;
     }
     if (exception instanceof MongooseError.ValidationError) {
@@ -74,11 +78,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
           location: 'body',
         }),
       );
-      response.status(HttpStatus.BAD_REQUEST).json({ errors });
+      reply(HttpStatus.BAD_REQUEST, { errors });
       return;
     }
     if (exception instanceof MongooseError.CastError) {
-      response.status(HttpStatus.BAD_REQUEST).json({
+      reply(HttpStatus.BAD_REQUEST, {
         status: 'fail',
         message: `Invalid ${exception.path}`,
       } satisfies ErrorBody);
@@ -91,7 +95,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       const field = Object.keys(
         (exception.keyValue as Record<string, unknown> | undefined) ?? {},
       )[0];
-      response.status(HttpStatus.CONFLICT).json({
+      reply(HttpStatus.CONFLICT, {
         status: 'fail',
         message: field
           ? `Duplicate value for field: ${field}`
@@ -104,7 +108,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       'Unhandled exception',
       exception instanceof Error ? exception.stack : String(exception),
     );
-    response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+    reply(HttpStatus.INTERNAL_SERVER_ERROR, {
       status: 'error',
       message: 'Something went wrong, please try again later.',
     } satisfies ErrorBody);
