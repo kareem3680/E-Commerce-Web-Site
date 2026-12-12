@@ -1,22 +1,48 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { RequestValidationPipe } from './common/pipes/request-validation.pipe.js';
+import { envSchema, type Env } from './config/env.schema.js';
+import { ObserveModule } from './observe.js';
+import { DatabaseModule } from './shared/database/database.module.js';
+import { HealthModule } from './shared/health/health.module.js';
+import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
 
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'api',
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      validationSchema: envSchema,
+      ignoreEnvFile: process.env.NODE_ENV === 'test',
     }),
+    ObserveModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const appKey = config.get('OBSERVE_APP_KEY', { infer: true });
+        const appSecret = config.get('OBSERVE_APP_SECRET', { infer: true });
+        return {
+          enabled:
+            config.get('NODE_ENV', { infer: true }) === 'production' &&
+            Boolean(appKey && appSecret),
+          appKey: appKey ?? '',
+          appSecret: appSecret ?? '',
+          serviceId: 'e-commerce-api',
+          serviceVersion: config.get('OBSERVE_SERVICE_VERSION', {
+            infer: true,
+          }),
+          http: { ignore: ['/health', '/ready'] },
+        };
+      },
+    }),
+    DatabaseModule,
+    RateLimitModule,
+    HealthModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    { provide: APP_PIPE, useClass: RequestValidationPipe },
+    { provide: APP_FILTER, useClass: HttpExceptionFilter },
+  ],
 })
 export class AppModule {}
