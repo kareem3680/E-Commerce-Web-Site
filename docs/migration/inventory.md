@@ -1,6 +1,6 @@
 # Legacy Inventory (Express 5 + Mongoose 8, commit `0e231eb`)
 
-Source of truth for the migration. Legacy code lives in `src/legacy/` until global cutover.
+Source of truth for the migration. Legacy code lived in `src/legacy/` until the global cutover (commit `3438599`); it is in git history before that commit.
 All routes are mounted under `/api/v1`. "Auth" = `protect` (Bearer JWT `{ userId }`, user must exist and be
 `active`, token `iat` must be after `changedPasswordAt`). "Roles" = `allowedTo(...)`.
 
@@ -250,7 +250,7 @@ Every order query auto-populates `customer` (`name email addresses`) and `items.
 | `utils/apiError.js`, `middleWares/errorMiddleware.js` | `common/filters/http-exception.filter.ts` |
 | `middleWares/validatorMiddleware.js` + `validators/*` | class-validator DTOs + global `ValidationPipe` |
 | `utils/sendEmail.js` | `shared/email` (`@nestjs/mail`) |
-| `utils/createToken.js` | `modules/identity/auth/token.service.ts` (`@nestjs/jwt`) |
+| `utils/createToken.js` | `modules/identity/credentials/access-token.service.ts` (`JwtSigner`/`JwtVerifier` from `@nestjs/authentication`) |
 
 ## 7. Defects found in the legacy code
 
