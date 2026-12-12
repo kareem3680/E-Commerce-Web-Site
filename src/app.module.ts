@@ -6,6 +6,7 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe.js';
 import { envSchema, type Env } from './config/env.schema.js';
+import { AffiliatesModule } from './modules/affiliates/affiliates.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { CustomersModule } from './modules/customers/customers.module.js';
 import { CouponsModule } from './modules/sales/coupons/coupons.module.js';
@@ -61,6 +62,7 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     SettingsModule,
     CartsModule,
     OrdersModule,
+    AffiliatesModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: RequestValidationPipe },

@@ -107,4 +107,39 @@ export class OrdersRepository {
     if (!isObjectId(id)) return false;
     return (await this.orders.findByIdAndDelete(id).exec()) !== null;
   }
+
+  async findViews(ids: readonly Types.ObjectId[]): Promise<OrderView[]> {
+    return this.orders
+      .find({ _id: { $in: ids } })
+      .select('-__v')
+      .sort({ createdAt: -1 })
+      .populate(CUSTOMER)
+      .populate(PRODUCTS)
+      .lean<OrderView[]>()
+      .exec();
+  }
+
+  /** Paid orders with the payer's name and email, newest first, and their revenue. */
+  async paidOrdersReport(): Promise<{
+    totalRevenue: number;
+    orders: OrderView[];
+  }> {
+    const [orders, [totals]] = await Promise.all([
+      this.orders
+        .find({ isPaid: true })
+        .select('-__v')
+        .sort({ createdAt: -1 })
+        .populate({ path: 'customer', select: 'name email' })
+        .populate(PRODUCTS)
+        .lean<OrderView[]>()
+        .exec(),
+      this.orders
+        .aggregate<{ totalRevenue: number }>([
+          { $match: { isPaid: true } },
+          { $group: { _id: null, totalRevenue: { $sum: '$totalOrderPrice' } } },
+        ])
+        .exec(),
+    ]);
+    return { totalRevenue: totals?.totalRevenue ?? 0, orders };
+  }
 }

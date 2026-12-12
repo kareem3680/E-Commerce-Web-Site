@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types, type UpdateQuery } from 'mongoose';
+import { Model, Types, type ClientSession, type UpdateQuery } from 'mongoose';
 import type { ListQuery } from '../../../common/query/list-query.js';
 import { isObjectId } from '../../../common/utils/object-id.js';
 import type { Lean } from '../../../shared/database/lean.js';
@@ -468,5 +468,15 @@ export class UsersRepository {
       .lean<Pick<UserRecord, 'addresses'>>()
       .exec();
     return doc ? doc.addresses : null;
+  }
+
+  async setRole(
+    id: Types.ObjectId,
+    role: UserRole,
+    session?: ClientSession,
+  ): Promise<void> {
+    await this.users
+      .updateOne({ _id: id }, { $set: { role } }, { session })
+      .exec();
   }
 }
